@@ -104,6 +104,48 @@ mod board {
     }
 }
 
+#[cfg(feature = "stm32h533re")]
+mod board {
+    use embassy_stm32::Peri;
+    use embassy_stm32::usb::Driver;
+    use usb_client::{Caps, DriverFactory};
+
+    use crate::common::*;
+
+    pub const CAPS: Caps = Caps {
+        name: "nucleo-stm32h533re",
+        high_speed: false,
+        min_bulk_kbytes_per_sec: 500,
+        bulk_max_packet_size: None,
+        interrupt_max_packet_size: 64,
+        iso_max_packet_size: Some(192),
+    };
+
+    pub struct Factory {
+        usb: Peri<'static, peris::USB>,
+        dp: Peri<'static, peris::USB_DP>,
+        dm: Peri<'static, peris::USB_DM>,
+    }
+
+    impl Factory {
+        pub fn new(p: embassy_stm32::Peripherals) -> Self {
+            Self {
+                usb: peri!(p, USB),
+                dp: peri!(p, USB_DP),
+                dm: peri!(p, USB_DM),
+            }
+        }
+    }
+
+    impl DriverFactory for Factory {
+        type Driver<'a> = Driver<'a, peris::USB>;
+
+        fn create(&mut self) -> Self::Driver<'_> {
+            Driver::new(self.usb.reborrow(), self.dp.reborrow(), self.dm.reborrow(), irqs!(USB))
+        }
+    }
+}
+
 #[embassy_executor::main(executor = "common::Executor", entry = "cortex_m_rt::entry")]
 async fn main(_spawner: Spawner) {
     let p = init();

@@ -73,6 +73,8 @@ teleprobe_meta::target!(b"nucleo-stm32wba65ri");
 teleprobe_meta::target!(b"nucleo-stm32f091rc");
 #[cfg(feature = "stm32h503rb")]
 teleprobe_meta::target!(b"nucleo-stm32h503rb");
+#[cfg(feature = "stm32h533re")]
+teleprobe_meta::target!(b"nucleo-stm32h533re");
 #[cfg(feature = "stm32h5f5j-dk")]
 teleprobe_meta::target!(b"stm32h5f5j-dk");
 #[cfg(feature = "stm32h7s3l8")]
@@ -448,6 +450,13 @@ define_peris!(
     },
     @irq ADC_IRQ = {
         ADC1 => embassy_stm32::adc::InterruptHandler<embassy_stm32::peripherals::ADC1>;
+    },
+);
+#[cfg(feature = "stm32h533re")]
+define_peris!(
+    USB = USB, USB_DP = PA12, USB_DM = PA11,
+    @irq USB = {
+        USB_DRD_FS => embassy_stm32::usb::InterruptHandler<embassy_stm32::peripherals::USB>;
     },
 );
 #[cfg(feature = "stm32h503rb")]
@@ -1025,6 +1034,28 @@ pub fn config() -> Config {
         config.rcc.apb3_pre = APBPrescaler::Div1;
         config.rcc.sys = Sysclk::Pll1P;
         config.rcc.voltage_scale = VoltageScale::Scale0;
+    }
+
+    #[cfg(feature = "stm32h533re")]
+    {
+        config.rcc.hsi = Some(HSIPrescaler::Div1);
+        config.rcc.pll1 = Some(Pll {
+            source: PllSource::Hsi,
+            prediv: PllPreDiv::Div16,
+            mul: PllMul::Mul120,
+            fracn: None,
+            divp: Some(PllDiv::Div2), // 64 MHz / 16 * 120 / 2 = 240 MHz
+            divq: None,
+            divr: None,
+        });
+        config.rcc.ahb_pre = AHBPrescaler::Div1;
+        config.rcc.apb1_pre = APBPrescaler::Div1;
+        config.rcc.apb2_pre = APBPrescaler::Div1;
+        config.rcc.apb3_pre = APBPrescaler::Div1;
+        config.rcc.sys = Sysclk::Pll1P;
+        config.rcc.voltage_scale = VoltageScale::Scale0;
+        config.rcc.hsi48 = Some(Hsi48Config { sync_from_usb: true });
+        config.rcc.mux.usbsel = mux::Usbsel::Hsi48;
     }
 
     #[cfg(feature = "stm32h503rb")]

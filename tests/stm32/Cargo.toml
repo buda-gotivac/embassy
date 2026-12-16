@@ -38,6 +38,7 @@ stm32wba65ri = ["embassy-stm32/stm32wba65ri", "stop", "spi-v345", "jiff", "rng",
 stm32wl55jc = ["embassy-stm32/stm32wl55jc-cm4", "stop", "not-gpdma", "rng", "jiff", "hsem", "aes", "pka", "aes-driver", "adc", "adc-dac"]
 stm32f091rc = ["embassy-stm32/stm32f091rc", "not-stop", "cm0", "not-gpdma", "jiff", "adc"]
 stm32h503rb = ["embassy-stm32/stm32h503rb", "stop", "jiff", "spi-v345", "rng", "hash-v34", "adc"]
+stm32h533re = ["embassy-stm32/stm32h533re", "not-stop", "usb"]
 stm32h7s3l8 = ["embassy-stm32/stm32h7s3l8", "not-stop", "spi-v345", "rng", "cordic", "hash-v34", "cryp", "pka", "adc"] # TODO: fdcan crashes.
 stm32u083rc = ["embassy-stm32/stm32u083rc", "stop", "cm0", "rng", "jiff", "aes", "aes-driver", "adc"]
 # Boards that aren't a Nucleo with the chip of the same name.
